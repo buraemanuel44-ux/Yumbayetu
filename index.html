@@ -1,0 +1,780 @@
+<!DOCTYPE html>
+<html lang="sw">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NyumbaYetu – Nyumba za Tanzania</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Lora:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --g900:#0A3D1F;--g800:#14532d;--g700:#1B6B3A;--g600:#22883F;--g100:#E8F5EE;
+  --gold:#C8920A;--gold-l:#F5C842;--gold-bg:#FEF9EC;
+  --cream:#FDFAF4;--sand:#F0E9D8;--white:#fff;
+  --ink:#141414;--ink2:#3D3D3D;--muted:#717171;--border:#E2DAC8;
+  --red:#C0392B;--red-bg:#FDEDED;--blue:#1A5276;--purple:#6C3483;
+  --r8:8px;--r12:12px;--r20:20px;--r99:999px;
+  --sh1:0 1px 4px rgba(0,0,0,.08);--sh2:0 4px 16px rgba(0,0,0,.12);--sh3:0 8px 32px rgba(0,0,0,.18);
+}
+body{font-family:'Plus Jakarta Sans',sans-serif;background:var(--cream);color:var(--ink);min-height:100vh}
+button{font-family:inherit;cursor:pointer}
+input,select,textarea{font-family:inherit}
+#nav{position:fixed;top:0;left:0;right:0;z-index:200;background:var(--g900);height:60px;display:flex;align-items:center;justify-content:space-between;padding:0 24px;box-shadow:0 2px 16px rgba(0,0,0,.3)}
+.logo{font-family:'Lora',serif;font-size:1.35rem;font-weight:700;color:var(--gold-l)}
+.logo span{color:rgba(255,255,255,.9);font-style:italic}
+.nav-r{display:flex;align-items:center;gap:8px}
+.nbtn{background:none;border:none;color:rgba(255,255,255,.75);font-size:.82rem;font-weight:600;padding:6px 14px;border-radius:var(--r8);transition:all .15s}
+.nbtn:hover,.nbtn.act{background:rgba(255,255,255,.12);color:#fff}
+.nbtn-gold{background:var(--gold)!important;color:#fff!important;font-weight:700!important}
+.avatar{width:34px;height:34px;border-radius:50%;background:var(--g700);border:2px solid var(--gold-l);color:#fff;font-size:.85rem;font-weight:700;display:flex;align-items:center;justify-content:center}
+.page{display:none;min-height:calc(100vh - 60px);margin-top:60px}
+.page.act{display:block}
+.hero{background:linear-gradient(145deg,var(--g900),var(--g800) 50%,var(--g700));padding:60px 24px 50px;text-align:center;position:relative;overflow:hidden}
+.hero::after{content:'';position:absolute;bottom:-2px;left:0;right:0;height:36px;background:var(--cream);clip-path:ellipse(55% 100% at 50% 100%)}
+.hero-eye{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);color:var(--gold-l);font-size:.7rem;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;padding:5px 14px;border-radius:var(--r99);margin-bottom:20px}
+.hero h1{font-family:'Lora',serif;font-size:clamp(1.8rem,5vw,3rem);font-weight:700;color:#fff;line-height:1.2;margin-bottom:12px}
+.hero h1 em{color:var(--gold-l);font-style:italic}
+.hero-sub{color:rgba(255,255,255,.75);font-size:.98rem;max-width:460px;margin:0 auto 28px;line-height:1.7}
+.sbox{max-width:680px;margin:0 auto 28px;background:#fff;border-radius:var(--r12);box-shadow:var(--sh3);display:flex;flex-wrap:wrap;overflow:hidden}
+.sbox select,.sbox input{border:none;outline:none;padding:14px 16px;font-size:.87rem;color:var(--ink);background:transparent;flex:1 1 130px}
+.sbox select{border-right:1px solid var(--border);min-width:148px}
+.sbox-btn{background:var(--g700);color:#fff;border:none;padding:14px 24px;font-size:.88rem;font-weight:700;white-space:nowrap;transition:background .15s;cursor:pointer}
+.sbox-btn:hover{background:var(--g800)}
+.hero-stats{display:flex;justify-content:center;gap:32px;flex-wrap:wrap}
+.hst .n{font-size:1.5rem;font-weight:800;color:var(--gold-l)}
+.hst .l{font-size:.73rem;color:rgba(255,255,255,.6);margin-top:2px}
+.mikoa{max-width:960px;margin:32px auto 0;padding:0 24px}
+.sec-lbl{font-size:.68rem;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);margin-bottom:12px}
+.pills{display:flex;flex-wrap:wrap;gap:8px}
+.pill{display:flex;align-items:center;gap:6px;padding:7px 18px;border-radius:var(--r99);border:1.5px solid var(--border);background:#fff;font-size:.83rem;font-weight:600;color:var(--ink2);transition:all .15s;cursor:pointer}
+.pill:hover,.pill.act{background:var(--g700);color:#fff;border-color:var(--g700)}
+.pill .dot{width:7px;height:7px;border-radius:50%;background:var(--g600)}
+.pill.act .dot,.pill:hover .dot{background:var(--gold-l)}
+.listings{max-width:960px;margin:0 auto;padding:24px 24px 80px}
+.lhdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;flex-wrap:wrap;gap:10px}
+.lhdr-title{font-family:'Lora',serif;font-size:1.4rem;font-weight:600}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{padding:5px 14px;border-radius:var(--r99);border:1.5px solid var(--border);background:#fff;font-size:.78rem;font-weight:600;color:var(--ink2);transition:all .15s;cursor:pointer}
+.chip.on{background:var(--g700);color:#fff;border-color:var(--g700)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(276px,1fr));gap:18px}
+.card{background:#fff;border-radius:var(--r12);box-shadow:var(--sh1);overflow:hidden;transition:transform .2s,box-shadow .2s;cursor:pointer;position:relative}
+.card:hover{transform:translateY(-4px);box-shadow:var(--sh2)}
+.card-img{height:185px;background:var(--sand);display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;font-size:3rem;color:rgba(0,0,0,.15)}
+.card-img img{width:100%;height:100%;object-fit:cover;position:absolute;inset:0}
+.cbadge{position:absolute;top:10px;left:10px;padding:3px 10px;border-radius:var(--r99);font-size:.68rem;font-weight:700;letter-spacing:.5px;text-transform:uppercase}
+.b-kupanga{background:var(--g700);color:#fff}
+.b-kuuza{background:var(--gold);color:#fff}
+.b-plot{background:var(--blue);color:#fff}
+.b-biashara{background:var(--purple);color:#fff}
+.cstar{position:absolute;top:10px;right:10px;background:var(--gold);color:#fff;font-size:.68rem;font-weight:700;padding:3px 8px;border-radius:var(--r99)}
+.card-body{padding:14px 16px}
+.card-title{font-weight:700;font-size:.92rem;margin-bottom:3px;line-height:1.3}
+.card-loc{font-size:.75rem;color:var(--muted);margin-bottom:8px}
+.card-price{font-size:1.05rem;font-weight:800;color:var(--g700)}
+.card-meta{display:flex;gap:10px;margin-top:9px;padding-top:9px;border-top:1px solid var(--border);flex-wrap:wrap}
+.cm{font-size:.72rem;color:var(--muted)}
+.loading{text-align:center;padding:60px 20px;color:var(--muted)}
+.spin{width:32px;height:32px;border:3px solid var(--border);border-top-color:var(--g700);border-radius:50%;animation:spin .65s linear infinite;margin:0 auto 12px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.empty{text-align:center;padding:60px 20px;color:var(--muted)}
+.empty .ei{font-size:2.8rem;margin-bottom:10px}
+.post-wrap{max-width:700px;margin:0 auto;padding:36px 24px 80px}
+.post-wrap h2{font-family:'Lora',serif;font-size:1.8rem;font-weight:700;margin-bottom:5px}
+.post-sub{color:var(--muted);font-size:.88rem;margin-bottom:24px}
+.fsec{background:#fff;border-radius:var(--r12);box-shadow:var(--sh1);padding:22px;margin-bottom:14px}
+.fsec-title{font-size:.68rem;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);padding-bottom:10px;border-bottom:1px solid var(--border);margin-bottom:16px}
+.frow{display:grid;grid-template-columns:1fr 1fr;gap:13px;margin-bottom:13px}
+.frow.solo{grid-template-columns:1fr}
+.ff{display:flex;flex-direction:column;gap:5px}
+.ff label{font-size:.78rem;font-weight:700;color:var(--ink2)}
+.ff input,.ff select,.ff textarea{border:1.5px solid var(--border);border-radius:var(--r8);padding:10px 13px;font-size:.87rem;color:var(--ink);background:var(--cream);outline:none;transition:border-color .15s}
+.ff input:focus,.ff select:focus,.ff textarea:focus{border-color:var(--g700);background:#fff}
+.ff textarea{resize:vertical;min-height:82px;line-height:1.55}
+.ff .hint{font-size:.71rem;color:var(--muted)}
+.type-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.topt{border:2px solid var(--border);border-radius:var(--r8);padding:13px;cursor:pointer;transition:all .15s;display:flex;align-items:center;gap:10px;background:var(--cream)}
+.topt .ti{font-size:1.3rem}
+.topt .tt{font-weight:700;font-size:.84rem}
+.topt .ts{font-size:.71rem;color:var(--muted)}
+.topt.on{border-color:var(--g700);background:#f0faf3}
+.amen-grid{display:flex;flex-wrap:wrap;gap:7px}
+.amen{padding:5px 13px;border-radius:var(--r99);border:1.5px solid var(--border);background:var(--cream);font-size:.78rem;font-weight:600;cursor:pointer;transition:all .15s;user-select:none;color:var(--ink2)}
+.amen.on{background:var(--g700);color:#fff;border-color:var(--g700)}
+.photo-zone{border:2px dashed var(--border);border-radius:var(--r12);padding:28px;text-align:center;cursor:pointer;transition:all .15s;background:var(--cream)}
+.photo-zone:hover{border-color:var(--g700);background:#f0faf3}
+.photo-zone .pz-i{font-size:1.8rem;margin-bottom:6px}
+.photo-zone p{font-size:.81rem;color:var(--muted)}
+.photo-zone strong{color:var(--g700)}
+.pthumbs{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.pthumb{width:74px;height:74px;border-radius:var(--r8);object-fit:cover;border:2px solid var(--border)}
+.ai-box{background:linear-gradient(120deg,#f0faf3,#fdfdf8);border:1.5px solid #b2e0c0;border-radius:var(--r8);padding:14px;margin-bottom:13px}
+.ai-hd{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.abadge{font-size:.62rem;background:var(--g700);color:#fff;padding:2px 7px;border-radius:var(--r99);font-weight:700}
+.btn-ai{background:var(--g700);color:#fff;border:none;padding:8px 16px;border-radius:var(--r8);font-size:.8rem;font-weight:700;transition:background .15s;display:flex;align-items:center;gap:6px;cursor:pointer}
+.btn-ai:hover{background:var(--g800)}
+.btn-ai:disabled{background:var(--muted);cursor:not-allowed}
+.ai-result{margin-top:10px;font-size:.82rem;color:var(--ink2);line-height:1.65;border-top:1px solid #c8e8d4;padding-top:10px;display:none}
+.ai-result.show{display:block}
+.btn-use-ai{margin-top:8px;font-size:.75rem;font-weight:700;color:var(--g700);background:none;border:none;cursor:pointer;text-decoration:underline;display:none}
+.upsell{background:var(--gold-bg);border:1.5px solid #e8d080;border-radius:var(--r12);padding:16px;margin-bottom:14px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.upsell .uico{font-size:1.6rem}
+.upsell .ut{font-weight:700;font-size:.88rem;color:var(--gold)}
+.upsell .us{font-size:.76rem;color:var(--ink2);margin-top:2px}
+.toggle-row{display:flex;align-items:center;gap:8px;margin-top:8px}
+.toggle{width:38px;height:21px;background:var(--border);border-radius:var(--r99);position:relative;cursor:pointer;transition:background .2s;border:none}
+.toggle.on{background:var(--g700)}
+.toggle::after{content:'';position:absolute;width:15px;height:15px;background:#fff;border-radius:50%;top:3px;left:3px;transition:transform .2s;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.toggle.on::after{transform:translateX(17px)}
+.toggle-lbl{font-size:.8rem;font-weight:600}
+.btn-full{width:100%;padding:13px;border:none;border-radius:var(--r8);font-size:.92rem;font-weight:700;transition:all .15s;margin-top:4px;cursor:pointer}
+.btn-g{background:var(--g700);color:#fff}
+.btn-g:hover{background:var(--g800)}
+.btn-outline{background:transparent;color:var(--muted);border:1.5px solid var(--border)}
+.btn-outline:hover{background:var(--sand)}
+.overlay{display:none;position:fixed;inset:0;z-index:500;background:rgba(0,0,0,.55);align-items:center;justify-content:center;padding:20px}
+.overlay.show{display:flex}
+.modal{background:#fff;border-radius:var(--r20);width:100%;max-width:420px;overflow:hidden;box-shadow:var(--sh3)}
+.modal-hd{background:var(--g900);padding:26px 26px 22px;text-align:center}
+.modal-hd .mlogo{font-family:'Lora',serif;font-size:1.15rem;font-weight:700;color:var(--gold-l)}
+.modal-hd h2{color:#fff;font-size:1.25rem;margin-top:5px}
+.modal-hd p{color:rgba(255,255,255,.65);font-size:.8rem;margin-top:3px}
+.modal-body{padding:26px}
+.tabs{display:flex;border-bottom:1.5px solid var(--border);margin-bottom:20px}
+.tab{flex:1;text-align:center;padding:9px;font-size:.84rem;font-weight:700;color:var(--muted);cursor:pointer;border-bottom:2.5px solid transparent;margin-bottom:-1.5px;transition:all .15s}
+.tab.on{color:var(--g700);border-bottom-color:var(--g700)}
+.fld{margin-bottom:13px}
+.fld label{display:block;font-size:.77rem;font-weight:700;color:var(--ink2);margin-bottom:5px}
+.fld input{width:100%;border:1.5px solid var(--border);border-radius:var(--r8);padding:10px 13px;font-size:.9rem;color:var(--ink);background:var(--cream);outline:none;transition:border-color .15s}
+.fld input:focus{border-color:var(--g700);background:#fff}
+.fld .hint{font-size:.71rem;color:var(--muted);margin-top:3px}
+.auth-foot{text-align:center;font-size:.77rem;color:var(--muted);margin-top:12px}
+.auth-foot a{color:var(--g700);font-weight:600;cursor:pointer}
+#detail-overlay{z-index:400}
+.dmodal{background:#fff;border-radius:var(--r20) var(--r20) 0 0;width:100%;max-width:680px;max-height:88vh;overflow-y:auto;position:relative}
+.dmodal-img{height:230px;background:var(--sand);display:flex;align-items:center;justify-content:center;font-size:4rem;color:rgba(0,0,0,.12);position:relative;overflow:hidden}
+.dmodal-img img{width:100%;height:100%;object-fit:cover;position:absolute;inset:0}
+.dmodal-close{position:absolute;top:12px;right:12px;background:rgba(0,0,0,.5);color:#fff;border:none;border-radius:50%;width:32px;height:32px;display:flex;align-items:center;justify-content:center;font-size:.9rem;z-index:10;cursor:pointer}
+.dmodal-body{padding:22px}
+.d-eye{font-size:.67rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:5px}
+.dmodal-body h2{font-family:'Lora',serif;font-size:1.45rem;font-weight:700;margin-bottom:3px}
+.dprice{font-size:1.4rem;font-weight:800;color:var(--g700);margin:10px 0 14px}
+.downer{background:var(--cream);border-radius:var(--r8);padding:12px 14px;margin-bottom:14px;display:flex;align-items:center;gap:12px}
+.down-av{width:36px;height:36px;border-radius:50%;background:var(--g700);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.88rem;flex-shrink:0}
+.down-n{font-weight:700;font-size:.87rem}
+.down-l{font-size:.73rem;color:var(--muted)}
+.ddesc{font-size:.87rem;color:var(--ink2);line-height:1.7;margin-bottom:16px}
+.dgrid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:16px}
+.ddi{background:var(--cream);border-radius:var(--r8);padding:10px 12px}
+.ddi .dk{font-size:.67rem;color:var(--muted);font-weight:700;text-transform:uppercase;margin-bottom:3px}
+.ddi .dv{font-size:.87rem;font-weight:700}
+.damen{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:18px}
+.damen span{background:var(--cream);padding:4px 11px;border-radius:var(--r99);font-size:.73rem;font-weight:600}
+.btn-call{width:100%;padding:13px;background:var(--g700);color:#fff;border:none;border-radius:var(--r8);font-size:.88rem;font-weight:700;transition:background .15s;cursor:pointer}
+.btn-call:hover{background:var(--g800)}
+.btn-wa{width:100%;padding:13px;background:#25D366;color:#fff;border:none;border-radius:var(--r8);font-size:.88rem;font-weight:700;margin-top:8px;cursor:pointer}
+.btn-report{background:none;border:none;font-size:.73rem;color:var(--muted);margin-top:10px;width:100%;text-align:center;text-decoration:underline;cursor:pointer}
+#pay-overlay{z-index:600}
+.pay-modal{background:#fff;border-radius:var(--r20);width:100%;max-width:400px;overflow:hidden}
+.pay-hd{background:var(--gold);padding:20px 22px;color:#fff}
+.pay-hd h3{font-family:'Lora',serif;font-size:1.15rem;font-weight:700}
+.pay-hd p{font-size:.78rem;opacity:.85;margin-top:2px}
+.pay-body{padding:22px}
+.plan-row{display:flex;gap:8px;margin-bottom:14px}
+.pplan{flex:1;border:1.5px solid var(--border);border-radius:var(--r8);padding:10px;text-align:center;cursor:pointer;transition:all .15s}
+.pplan.on{border-color:var(--gold);background:var(--gold-bg)}
+.pplan .pd{font-size:.71rem;color:var(--muted)}
+.pplan .pp{font-weight:800;font-size:.92rem;color:var(--gold)}
+.mpesa-note{background:#f0faf3;border:1px solid #b2e0c0;border-radius:var(--r8);padding:12px;font-size:.77rem;color:var(--g800);margin-bottom:13px;line-height:1.55}
+.dash-wrap{max-width:960px;margin:0 auto;padding:32px 24px 80px}
+.dash-wrap h2{font-family:'Lora',serif;font-size:1.65rem;font-weight:700;margin-bottom:4px}
+.dash-sub{color:var(--muted);font-size:.87rem;margin-bottom:22px}
+.dash-stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:13px;margin-bottom:24px}
+.ds{background:#fff;border-radius:var(--r12);box-shadow:var(--sh1);padding:16px;display:flex;align-items:center;gap:11px}
+.ds .dsi{font-size:1.3rem}
+.ds .dsn{font-size:1.35rem;font-weight:800;color:var(--g700)}
+.ds .dsl{font-size:.72rem;color:var(--muted)}
+.my-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(276px,1fr));gap:14px}
+.my-card{background:#fff;border-radius:var(--r12);box-shadow:var(--sh1);overflow:hidden}
+.my-card-img{height:155px;background:var(--sand);display:flex;align-items:center;justify-content:center;font-size:2.5rem;color:rgba(0,0,0,.15);position:relative;overflow:hidden}
+.my-card-img img{width:100%;height:100%;object-fit:cover;position:absolute;inset:0}
+.my-card-body{padding:13px}
+.my-card-title{font-weight:700;font-size:.88rem;margin-bottom:2px}
+.my-card-loc{font-size:.74rem;color:var(--muted);margin-bottom:7px}
+.status-row{display:flex;align-items:center;gap:6px;margin-bottom:9px}
+.sdot{width:7px;height:7px;border-radius:50%}
+.sdot-active{background:#22c55e}
+.sdot-pending{background:#f59e0b}
+.sdot-rejected{background:var(--red)}
+.slbl{font-size:.73rem;font-weight:600}
+.card-acts{display:flex;gap:7px;flex-wrap:wrap}
+.bsm{padding:6px 12px;border-radius:var(--r8);font-size:.74rem;font-weight:700;border:none;transition:all .15s;cursor:pointer}
+.bsm-g{background:var(--g100);color:var(--g800)}
+.bsm-g:hover{background:var(--g700);color:#fff}
+.bsm-r{background:var(--red-bg);color:var(--red)}
+.bsm-r:hover{background:var(--red);color:#fff}
+.bsm-gold{background:var(--gold-bg);color:var(--gold)}
+.bsm-gold:hover{background:var(--gold);color:#fff}
+.success-screen{display:none;position:fixed;inset:0;z-index:700;background:var(--g900);align-items:center;justify-content:center;flex-direction:column;text-align:center;padding:24px}
+.success-screen.show{display:flex}
+.ss-big{font-size:4rem;margin-bottom:14px}
+.ss-title{font-family:'Lora',serif;color:var(--gold-l);font-size:1.9rem;margin-bottom:8px}
+.ss-sub{color:rgba(255,255,255,.7);max-width:340px;line-height:1.65;margin-bottom:24px;font-size:.9rem}
+.btn-ss{padding:13px 30px;background:#fff;color:var(--g900);border:none;border-radius:var(--r12);font-size:.92rem;font-weight:700;cursor:pointer}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(80px);background:var(--ink);color:#fff;padding:10px 22px;border-radius:var(--r99);font-size:.84rem;font-weight:600;z-index:9999;transition:transform .3s;white-space:nowrap;box-shadow:var(--sh2)}
+.toast.show{transform:translateX(-50%) translateY(0)}
+.toast.ok{background:var(--g700)}
+.toast.err{background:var(--red)}
+@media(max-width:600px){.frow{grid-template-columns:1fr}.type-grid{grid-template-columns:1fr 1fr}.sbox select{min-width:120px}.nav-r .nbtn:not(.nbtn-gold){display:none}}
+</style>
+</head>
+<body>
+<div id="nav">
+  <div class="logo">Nyumba<span>Yetu</span></div>
+  <div class="nav-r">
+    <button class="nbtn act" onclick="goPage('home')">🏠 Nyumba</button>
+    <button class="nbtn" onclick="requireAuth('post')" id="nb-post">+ Weka Tangazo</button>
+    <button class="nbtn" onclick="requireAuth('dash')" id="nb-dash" style="display:none">📋 Yangu</button>
+    <button class="nbtn nbtn-gold" onclick="openAuth()" id="nb-auth">Ingia</button>
+    <div class="avatar" id="nb-av" style="display:none;cursor:pointer" onclick="goPage('dash')">?</div>
+    <button class="nbtn" id="nb-out" style="display:none" onclick="doLogout()">Toka</button>
+  </div>
+</div>
+
+<div class="page act" id="page-home">
+  <div class="hero">
+    <div class="hero-eye">🇹🇿 Dar · Arusha · Mwanza · Dodoma</div>
+    <h1>Pata au Weka Nyumba<br>kwa <em>Urahisi Zaidi</em></h1>
+    <p class="hero-sub">Tangazo lako linafikia maelfu ya watu — haraka, kwa Kiswahili, bila malipo ya awali.</p>
+    <div class="sbox">
+      <select id="sh-mkoa"><option value="">Mkoa Wote</option><option>Dar es Salaam</option><option>Arusha</option><option>Mwanza</option><option>Dodoma</option></select>
+      <select id="sh-aina"><option value="">Aina Yote</option><option value="kupanga">Kupanga</option><option value="kuuza">Kuuza</option><option value="plot">Plot</option><option value="biashara">Biashara</option></select>
+      <input id="sh-q" type="text" placeholder="Mtaa, eneo...">
+      <button class="sbox-btn" onclick="doSearch()">Tafuta 🔍</button>
+    </div>
+    <div class="hero-stats">
+      <div class="hst"><div class="n" id="stat-n">–</div><div class="l">Matangazo Hai</div></div>
+      <div class="hst"><div class="n">4</div><div class="l">Mikoa</div></div>
+      <div class="hst"><div class="n">Bure</div><div class="l">Kutangaza</div></div>
+      <div class="hst"><div class="n">🤖</div><div class="l">Msaada wa AI</div></div>
+    </div>
+  </div>
+  <div class="mikoa">
+    <div class="sec-lbl">Chagua Mkoa</div>
+    <div class="pills">
+      <div class="pill act" onclick="setMkoa('',this)"><span class="dot"></span>Yote</div>
+      <div class="pill" onclick="setMkoa('Dar es Salaam',this)"><span class="dot"></span>Dar es Salaam</div>
+      <div class="pill" onclick="setMkoa('Arusha',this)"><span class="dot"></span>Arusha</div>
+      <div class="pill" onclick="setMkoa('Mwanza',this)"><span class="dot"></span>Mwanza</div>
+      <div class="pill" onclick="setMkoa('Dodoma',this)"><span class="dot"></span>Dodoma</div>
+    </div>
+  </div>
+  <div class="listings">
+    <div class="lhdr">
+      <div class="lhdr-title" id="lhdr-title">Matangazo Yote</div>
+      <div class="chips">
+        <div class="chip on" onclick="setAina('',this)">Yote</div>
+        <div class="chip" onclick="setAina('kupanga',this)">Kupanga</div>
+        <div class="chip" onclick="setAina('kuuza',this)">Kuuza</div>
+        <div class="chip" onclick="setAina('plot',this)">Plot</div>
+        <div class="chip" onclick="setAina('biashara',this)">Biashara</div>
+      </div>
+    </div>
+    <div class="loading" id="loading"><div class="spin"></div><p>Inapakia matangazo...</p></div>
+    <div class="cards" id="cards" style="display:none"></div>
+    <div class="empty" id="empty" style="display:none"><div class="ei">🏚️</div><p>Hakuna matangazo. Jaribu kubadilisha chaguo.</p></div>
+  </div>
+</div>
+
+<div class="page" id="page-post">
+  <div class="post-wrap">
+    <h2>Weka Tangazo</h2>
+    <p class="post-sub">Jaza maelezo — AI ya Claude itakusaidia kuandika tangazo zuri.</p>
+    <div class="fsec">
+      <div class="fsec-title">Aina ya Mali</div>
+      <div class="type-grid">
+        <div class="topt on" onclick="pickType('kupanga',this)"><div class="ti">🏠</div><div><div class="tt">Kupanga</div><div class="ts">Nyumba ya kukodi</div></div></div>
+        <div class="topt" onclick="pickType('kuuza',this)"><div class="ti">🏡</div><div><div class="tt">Kuuza</div><div class="ts">Nyumba ya kuuza</div></div></div>
+        <div class="topt" onclick="pickType('plot',this)"><div class="ti">📐</div><div><div class="tt">Plot / Ardhi</div><div class="ts">Kiwanja cha ujenzi</div></div></div>
+        <div class="topt" onclick="pickType('biashara',this)"><div class="ti">🏢</div><div><div class="tt">Biashara</div><div class="ts">Ofisi / Duka</div></div></div>
+      </div>
+    </div>
+    <div class="fsec">
+      <div class="fsec-title">Maelezo ya Msingi</div>
+      <div class="frow">
+        <div class="ff"><label>Kichwa *</label><input id="f-title" placeholder="mfano: Nyumba 3BR Kinondoni"></div>
+        <div class="ff"><label>Bei (TZS) *</label><input type="number" id="f-price" placeholder="500000"></div>
+      </div>
+      <div class="frow">
+        <div class="ff"><label>Mkoa *</label><select id="f-mkoa"><option value="">-- Chagua --</option><option>Dar es Salaam</option><option>Arusha</option><option>Mwanza</option><option>Dodoma</option></select></div>
+        <div class="ff"><label>Mtaa / Eneo *</label><input id="f-mtaa" placeholder="mfano: Kinondoni"></div>
+      </div>
+      <div class="frow">
+        <div class="ff"><label>Ukubwa (sqm)</label><input type="number" id="f-size" placeholder="120"></div>
+        <div class="ff" id="ff-rooms"><label>Vyumba vya Kulala</label><select id="f-rooms"><option value="0">Studio/Bedsitter</option><option value="1">1</option><option value="2">2</option><option value="3" selected>3</option><option value="4">4</option><option value="5">5+</option></select></div>
+      </div>
+      <div class="ai-box">
+        <div class="ai-hd"><span>🤖</span><strong style="font-size:.82rem;color:var(--g800)">Msaidizi wa AI</strong><span class="abadge">CLAUDE</span></div>
+        <p style="font-size:.77rem;color:var(--ink2);margin-bottom:8px">Jaza kichwa, mkoa na mtaa — AI itaandika maelezo mazuri ya Kiswahili.</p>
+        <button class="btn-ai" id="ai-btn" onclick="generateDesc()">✨ Andika Maelezo kwa AI</button>
+        <div class="ai-result" id="ai-result"></div>
+        <button class="btn-use-ai" id="ai-use" onclick="useAiDesc()">Tumia maelezo haya →</button>
+      </div>
+      <div class="frow solo">
+        <div class="ff"><label>Maelezo *</label><textarea id="f-desc" placeholder="Elezea nyumba, umbali na huduma, mazingira..."></textarea></div>
+      </div>
+    </div>
+    <div class="fsec">
+      <div class="fsec-title">Huduma Zilizopo</div>
+      <div class="amen-grid" id="amen-grid">
+        <div class="amen on" onclick="this.classList.toggle('on')">💧 Maji</div>
+        <div class="amen on" onclick="this.classList.toggle('on')">⚡ Umeme</div>
+        <div class="amen" onclick="this.classList.toggle('on')">🔒 Usalama</div>
+        <div class="amen" onclick="this.classList.toggle('on')">🚗 Parking</div>
+        <div class="amen" onclick="this.classList.toggle('on')">🌐 Internet</div>
+        <div class="amen" onclick="this.classList.toggle('on')">🏊 Pool</div>
+        <div class="amen" onclick="this.classList.toggle('on')">🍽️ Jiko</div>
+        <div class="amen" onclick="this.classList.toggle('on')">🧺 Laundry</div>
+        <div class="amen" onclick="this.classList.toggle('on')">❄️ AC</div>
+        <div class="amen" onclick="this.classList.toggle('on')">🛗 Lifti</div>
+        <div class="amen" onclick="this.classList.toggle('on')">🌿 Bustani</div>
+        <div class="amen" onclick="this.classList.toggle('on')">🏠 Uzio</div>
+      </div>
+    </div>
+    <div class="fsec">
+      <div class="fsec-title">Picha (Hadi 6)</div>
+      <div class="photo-zone" onclick="document.getElementById('f-photos').click()">
+        <div class="pz-i">📷</div>
+        <p><strong>Bonyeza hapa</strong> kupakia picha</p>
+        <p>Picha nzuri zinavutia wapangaji zaidi</p>
+      </div>
+      <input type="file" id="f-photos" multiple accept="image/*" style="display:none" onchange="previewPhotos(this)">
+      <div class="pthumbs" id="pthumbs"></div>
+    </div>
+    <div class="upsell">
+      <div class="uico">⭐</div>
+      <div>
+        <div class="ut">Weka Tangazo Lako Juu!</div>
+        <div class="us">Tangazo lako litaonekana kwanza — maoni 5x zaidi</div>
+        <div class="toggle-row">
+          <button class="toggle" id="feat-toggle" onclick="toggleFeat()"></button>
+          <span class="toggle-lbl" id="feat-lbl">Ongeza Featured (+TZS 5,000/wiki)</span>
+        </div>
+      </div>
+      <div id="feat-price" style="display:none;margin-left:auto;text-align:right">
+        <div style="font-size:1rem;font-weight:800;color:var(--gold)">TZS 5,000</div>
+        <div style="font-size:.7rem;color:var(--muted)">wiki moja</div>
+        <button style="margin-top:5px;background:var(--gold);color:#fff;border:none;padding:6px 13px;border-radius:var(--r8);font-size:.77rem;font-weight:700;cursor:pointer" onclick="openPay()">Lipa M-Pesa</button>
+      </div>
+    </div>
+    <div class="fsec">
+      <div class="fsec-title">Mawasiliano</div>
+      <div class="frow">
+        <div class="ff"><label>Jina *</label><input id="f-name" placeholder="Jina lako kamili"></div>
+        <div class="ff"><label>Simu *</label><input type="tel" id="f-phone" placeholder="0712 345 678"><span class="hint">Wapangaji watakupigia simu au WhatsApp</span></div>
+      </div>
+    </div>
+    <button class="btn-full btn-g" onclick="submitListing()" id="submit-btn">📢 Chapisha Tangazo</button>
+  </div>
+</div>
+
+<div class="page" id="page-dash">
+  <div class="dash-wrap">
+    <h2>Matangazo Yangu</h2>
+    <p class="dash-sub" id="dash-sub">Karibu kwenye dashibodi yako.</p>
+    <div class="dash-stats" id="dash-stats"></div>
+    <div class="my-cards" id="my-cards"></div>
+    <div class="empty" id="dash-empty" style="display:none"><div class="ei">📋</div><p>Bado hujaweka tangazo.<br><a href="#" onclick="goPage('post')" style="color:var(--g700);font-weight:700">Weka la kwanza →</a></p></div>
+  </div>
+</div>
+
+<div class="overlay" id="auth-ov">
+  <div class="modal">
+    <div class="modal-hd"><div class="mlogo">NyumbaYetu</div><h2>Karibu! 👋</h2><p>Ingia au jisajili bure</p></div>
+    <div class="modal-body">
+      <div class="tabs"><div class="tab on" onclick="authTab('in',this)">Ingia</div><div class="tab" onclick="authTab('up',this)">Jisajili</div></div>
+      <div id="tab-in">
+        <div class="fld"><label>Barua pepe</label><input type="email" id="li-email" placeholder="jina@mfano.com"></div>
+        <div class="fld"><label>Nywila</label><input type="password" id="li-pass" placeholder="Nywila yako"></div>
+        <button class="btn-full btn-g" onclick="doLogin()">Ingia →</button>
+        <button class="btn-full btn-outline" onclick="closeAuth()">Ghairi</button>
+        <div class="auth-foot">Bado una akaunti? <a onclick="authTab('up',null)">Jisajili hapa</a></div>
+      </div>
+      <div id="tab-up" style="display:none">
+        <div class="fld"><label>Jina Kamili *</label><input id="su-name" placeholder="Jina lako kamili"></div>
+        <div class="fld"><label>Barua pepe *</label><input type="email" id="su-email" placeholder="jina@mfano.com"></div>
+        <div class="fld"><label>Simu *</label><input type="tel" id="su-phone" placeholder="0712 345 678"></div>
+        <div class="fld"><label>Nywila *</label><input type="password" id="su-pass" placeholder="Angalau herufi 6"><div class="hint">Angalau herufi 6</div></div>
+        <button class="btn-full btn-g" onclick="doRegister()">Jisajili Bure →</button>
+        <button class="btn-full btn-outline" onclick="closeAuth()">Ghairi</button>
+        <div class="auth-foot">Una akaunti? <a onclick="authTab('in',null)">Ingia hapa</a></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="detail-overlay" onclick="closeDetail(event)">
+  <div class="dmodal" id="dmodal">
+    <button class="dmodal-close" onclick="document.getElementById('detail-overlay').classList.remove('show')">✕</button>
+    <div id="dmodal-content"></div>
+  </div>
+</div>
+
+<div class="overlay" id="pay-overlay">
+  <div class="pay-modal">
+    <div class="pay-hd"><h3>⭐ Featured Listing</h3><p>Lipa kwa M-Pesa — tangazo lako litaonekana juu</p></div>
+    <div class="pay-body">
+      <div class="plan-row">
+        <div class="pplan on" onclick="selPlan(5000,this)"><div class="pd">Wiki 1</div><div class="pp">5,000</div></div>
+        <div class="pplan" onclick="selPlan(12000,this)"><div class="pd">Wiki 3</div><div class="pp">12,000</div></div>
+        <div class="pplan" onclick="selPlan(18000,this)"><div class="pd">Mwezi 1</div><div class="pp">18,000</div></div>
+      </div>
+      <div class="mpesa-note">📱 <strong>Jinsi ya kulipa:</strong><br>Lipa Bili → Nambari: <strong>123456</strong><br>Jina: NyumbaYetu · Kisha ingiza kumbukumbu hapa</div>
+      <div class="fld"><label>Kumbukumbu ya M-Pesa *</label><input id="mpesa-ref" placeholder="mfano: SI12345678"></div>
+      <button class="btn-full btn-g" style="margin-top:0" onclick="confirmPay()">✅ Thibitisha Malipo</button>
+      <button class="btn-full btn-outline" onclick="closePay()">Rudi</button>
+    </div>
+  </div>
+</div>
+
+<div class="success-screen" id="success-screen">
+  <div class="ss-big">🎉</div>
+  <div class="ss-title">Tangazo Limewekwa!</div>
+  <p class="ss-sub">Tangazo lako linaonekana sasa kwa watu wote Tanzania. Asante kwa kutumia NyumbaYetu!</p>
+  <button class="btn-ss" onclick="afterPost()">Angalia Matangazo Yangu →</button>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const SUPA_URL='https://nffhtfuesohwgbqlnjlc.supabase.co';
+const SUPA_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im5mZmh0ZnVlc29od2dicWxuamxjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODI1MjkzODEsImV4cCI6MjA5ODEwNTM4MX0.vWw7Be-hmnUyeta3ELoIeYF9aN9pRP9GwKVEbsCqhVU';
+const sb=supabase.createClient(SUPA_URL,SUPA_KEY);
+let currentUser=null,currentType='kupanga',isFeatured=false,planPrice=5000,aiDesc='',photoFiles=[],fMkoa='',fAina='',fQ='';
+const EMOJI={kupanga:'🏠',kuuza:'🏡',plot:'📐',biashara:'🏢'};
+const BCLS={kupanga:'b-kupanga',kuuza:'b-kuuza',plot:'b-plot',biashara:'b-biashara'};
+const BLBL={kupanga:'Kupanga',kuuza:'Kuuza',plot:'Plot',biashara:'Biashara'};
+
+async function init(){
+  const saved=localStorage.getItem('ny_user');
+  if(saved){try{currentUser=JSON.parse(saved);updateNavUI();}catch(e){}}
+  await loadListings();
+}
+
+async function sha256(msg){
+  const buf=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(msg));
+  return Array.from(new Uint8Array(buf)).map(b=>b.toString(16).padStart(2,'0')).join('');
+}
+
+function openAuth(){document.getElementById('auth-ov').classList.add('show');}
+function closeAuth(){document.getElementById('auth-ov').classList.remove('show');}
+function authTab(tab,el){
+  document.getElementById('tab-in').style.display=tab==='in'?'block':'none';
+  document.getElementById('tab-up').style.display=tab==='up'?'block':'none';
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('on'));
+  if(el)el.classList.add('on');
+  else document.querySelectorAll('.tab')[tab==='in'?0:1].classList.add('on');
+}
+
+async function doLogin(){
+  const email=document.getElementById('li-email').value.trim().toLowerCase();
+  const pass=document.getElementById('li-pass').value;
+  if(!email||!pass){toast('Jaza barua pepe na nywila','err');return;}
+  const hash=await sha256(pass);
+  const {data,error}=await sb.from('users').select('*').eq('email',email).eq('password_hash',hash).single();
+  if(error||!data){toast('Barua pepe au nywila si sahihi','err');return;}
+  if(data.is_suspended){toast('Akaunti yako imezuiwa. Wasiliana nasi.','err');return;}
+  currentUser=data;
+  localStorage.setItem('ny_user',JSON.stringify(data));
+  closeAuth();updateNavUI();
+  toast('Karibu, '+data.name.split(' ')[0]+'! ✅','ok');
+}
+
+async function doRegister(){
+  const name=document.getElementById('su-name').value.trim();
+  const email=document.getElementById('su-email').value.trim().toLowerCase();
+  const phone=document.getElementById('su-phone').value.trim();
+  const pass=document.getElementById('su-pass').value;
+  if(!name||!email||!phone||!pass){toast('Jaza sehemu zote (*)','err');return;}
+  if(pass.length<6){toast('Nywila iwe na herufi 6+','err');return;}
+  const hash=await sha256(pass);
+  const {data,error}=await sb.from('users').insert({name,email,phone,password_hash:hash}).select().single();
+  if(error){
+    if(error.code==='23505')toast('Barua pepe hii tayari ipo. Ingia.','err');
+    else toast('Hitilafu: '+error.message,'err');
+    return;
+  }
+  currentUser=data;
+  localStorage.setItem('ny_user',JSON.stringify(data));
+  closeAuth();updateNavUI();
+  toast('Umejisajili! Karibu, '+name.split(' ')[0]+' ✅','ok');
+}
+
+function doLogout(){
+  currentUser=null;localStorage.removeItem('ny_user');
+  updateNavUI();goPage('home');toast('Umetoka. Asante!');
+}
+
+function updateNavUI(){
+  const inn=!!currentUser;
+  document.getElementById('nb-auth').style.display=inn?'none':'block';
+  document.getElementById('nb-av').style.display=inn?'flex':'none';
+  document.getElementById('nb-out').style.display=inn?'block':'none';
+  document.getElementById('nb-dash').style.display=inn?'block':'none';
+  if(inn)document.getElementById('nb-av').textContent=currentUser.name.charAt(0).toUpperCase();
+}
+
+function requireAuth(dest){
+  if(!currentUser){openAuth();return;}
+  if(dest==='post'){
+    document.getElementById('f-name').value=currentUser.name||'';
+    document.getElementById('f-phone').value=currentUser.phone||'';
+  }
+  goPage(dest);
+}
+
+async function loadListings(){
+  document.getElementById('loading').style.display='block';
+  document.getElementById('cards').style.display='none';
+  document.getElementById('empty').style.display='none';
+  let q=sb.from('listings').select('*').eq('status','active').order('is_featured',{ascending:false}).order('created_at',{ascending:false});
+  if(fMkoa)q=q.eq('mkoa',fMkoa);
+  if(fAina)q=q.eq('type',fAina);
+  if(fQ)q=q.ilike('title','%'+fQ+'%');
+  const {data,error}=await q;
+  document.getElementById('loading').style.display='none';
+  if(error){toast('Hitilafu ya kupakia','err');return;}
+  const {count}=await sb.from('listings').select('*',{count:'exact',head:true}).eq('status','active');
+  document.getElementById('stat-n').textContent=(count||0)+'+';
+  renderCards(data||[]);
+}
+
+function renderCards(data){
+  const grid=document.getElementById('cards'),empty=document.getElementById('empty');
+  document.getElementById('lhdr-title').textContent='Matangazo ('+data.length+')';
+  if(!data.length){grid.style.display='none';empty.style.display='block';return;}
+  empty.style.display='none';grid.style.display='grid';
+  grid.innerHTML=data.map(l=>`
+    <div class="card" onclick="openDetail('${l.id}')">
+      <div class="card-img">
+        ${l.photo_url?`<img src="${l.photo_url}" alt="${l.title}">`:(EMOJI[l.type]||'🏠')}
+        <span class="cbadge ${BCLS[l.type]}">${BLBL[l.type]}</span>
+        ${l.is_featured?'<span class="cstar">⭐ Featured</span>':''}
+      </div>
+      <div class="card-body">
+        <div class="card-title">${l.title}</div>
+        <div class="card-loc">📍 ${l.mtaa}, ${l.mkoa}</div>
+        <div class="card-price">${fmtP(l.price,l.type)}</div>
+        <div class="card-meta">
+          ${l.rooms?`<span class="cm">🛏️ ${l.rooms}</span>`:''}
+          ${l.size_sqm?`<span class="cm">📐 ${l.size_sqm}sqm</span>`:''}
+          ${l.amenities?.length?`<span class="cm">✅ ${l.amenities.length} huduma</span>`:''}
+          <span class="cm">👁️ ${l.views||0}</span>
+        </div>
+      </div>
+    </div>`).join('');
+}
+
+async function openDetail(id){
+  const {data:l}=await sb.from('listings').select('*').eq('id',id).single();
+  if(!l)return;
+  sb.from('listings').update({views:(l.views||0)+1}).eq('id',id);
+  const amenHtml=l.amenities?.length?`<div class="damen">${l.amenities.map(a=>`<span>${a}</span>`).join('')}</div>`:'';
+  document.getElementById('dmodal-content').innerHTML=`
+    <div class="dmodal-img">${l.photo_url?`<img src="${l.photo_url}" alt="">`:(EMOJI[l.type]||'🏠')}</div>
+    <div class="dmodal-body">
+      <div class="d-eye">${BLBL[l.type]} · ${l.mkoa}${l.is_featured?'<span style="background:var(--gold);color:#fff;font-size:.66rem;font-weight:700;padding:2px 8px;border-radius:99px;margin-left:6px">⭐ Featured</span>':''}</div>
+      <h2>${l.title}</h2>
+      <div class="dprice">${fmtP(l.price,l.type)}</div>
+      <div class="downer"><div class="down-av">${l.owner_name.charAt(0)}</div><div><div class="down-n">${l.owner_name}</div><div class="down-l">Mmiliki · ${l.owner_phone}</div></div></div>
+      <p class="ddesc">${l.description}</p>
+      <div class="dgrid">
+        <div class="ddi"><div class="dk">Eneo</div><div class="dv">📍 ${l.mtaa}</div></div>
+        <div class="ddi"><div class="dk">Mkoa</div><div class="dv">${l.mkoa}</div></div>
+        ${l.rooms?`<div class="ddi"><div class="dk">Vyumba</div><div class="dv">🛏️ ${l.rooms}</div></div>`:''}
+        ${l.size_sqm?`<div class="ddi"><div class="dk">Ukubwa</div><div class="dv">📐 ${l.size_sqm} sqm</div></div>`:''}
+      </div>
+      ${amenHtml}
+      <button class="btn-call" onclick="window.location='tel:${l.owner_phone}'">📞 Piga Simu: ${l.owner_phone}</button>
+      <button class="btn-wa" onclick="waMsg('${l.owner_phone}','${l.title.replace(/'/g,"\\'")}')">💬 WhatsApp</button>
+      <button class="btn-report" onclick="doReport('${l.id}')">🚩 Ripoti Tangazo</button>
+    </div>`;
+  document.getElementById('detail-overlay').classList.add('show');
+}
+
+function closeDetail(e){if(e.target===document.getElementById('detail-overlay'))document.getElementById('detail-overlay').classList.remove('show');}
+function waMsg(p,t){const msg=encodeURIComponent(`Habari! Nimeona tangazo lako kwenye NyumbaYetu: "${t}". Ningependa maelezo zaidi.`);window.open(`https://wa.me/255${p.replace(/^0/,'')}?text=${msg}`,'_blank');}
+async function doReport(id){await sb.from('reports').insert({listing_id:id,reason:'Imeripotiwa'});toast('Ripoti yako imetumwa. Asante! 🙏','ok');}
+function setMkoa(val,el){fMkoa=val;document.querySelectorAll('.pill').forEach(p=>p.classList.remove('act'));el.classList.add('act');loadListings();}
+function setAina(val,el){fAina=val;document.querySelectorAll('.chip').forEach(c=>c.classList.remove('on'));el.classList.add('on');loadListings();}
+function doSearch(){fMkoa=document.getElementById('sh-mkoa').value;fAina=document.getElementById('sh-aina').value;fQ=document.getElementById('sh-q').value.trim();goPage('home');loadListings();}
+
+function pickType(type,el){
+  currentType=type;
+  document.querySelectorAll('.topt').forEach(o=>o.classList.remove('on'));el.classList.add('on');
+  document.getElementById('ff-rooms').style.display=type==='plot'?'none':'flex';
+}
+
+function previewPhotos(inp){
+  const div=document.getElementById('pthumbs');div.innerHTML='';photoFiles=[];
+  Array.from(inp.files).slice(0,6).forEach(f=>{
+    photoFiles.push(f);
+    const r=new FileReader();r.onload=e=>{const img=document.createElement('img');img.src=e.target.result;img.className='pthumb';div.appendChild(img);};r.readAsDataURL(f);
+  });
+}
+
+async function generateDesc(){
+  const title=document.getElementById('f-title').value.trim();
+  const mkoa=document.getElementById('f-mkoa').value;
+  const mtaa=document.getElementById('f-mtaa').value.trim();
+  if(!title&&!mkoa){toast('Jaza kichwa na mkoa kwanza','err');return;}
+  const btn=document.getElementById('ai-btn');
+  btn.disabled=true;btn.textContent='⏳ Inaandika...';
+  const res=document.getElementById('ai-result');
+  res.classList.remove('show');document.getElementById('ai-use').style.display='none';
+  try{
+    const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({
+      model:'claude-sonnet-4-6',max_tokens:300,
+      messages:[{role:'user',content:`Wewe ni mtaalamu wa mali isiyohamishika Tanzania. Andika maelezo mazuri ya tangazo la ${currentType==='kupanga'?'nyumba ya kupanga':currentType==='kuuza'?'nyumba ya kuuza':currentType==='plot'?'plot/ardhi':'biashara'} kwa Kiswahili safi. Kichwa: ${title}. Mkoa: ${mkoa}. Mtaa: ${mtaa||''}. Andika aya 2 fupi (maneno 60-80) inayovutia na kuonyesha faida za eneo. Maelezo tu, bila vichwa.`}]
+    })});
+    const d=await r.json();
+    aiDesc=(d.content||[]).filter(c=>c.type==='text').map(c=>c.text).join('');
+    if(!aiDesc)throw new Error();
+    res.textContent=aiDesc;res.classList.add('show');document.getElementById('ai-use').style.display='block';
+  }catch(e){res.textContent='Imeshindwa. Tafadhali andika mwenyewe.';res.classList.add('show');}
+  btn.disabled=false;btn.innerHTML='✨ Andika Tena';
+}
+function useAiDesc(){document.getElementById('f-desc').value=aiDesc;toast('Maelezo yametumika ✅','ok');}
+
+function toggleFeat(){
+  isFeatured=!isFeatured;
+  document.getElementById('feat-toggle').classList.toggle('on',isFeatured);
+  document.getElementById('feat-lbl').textContent=isFeatured?'Featured imewashwa ⭐':'Ongeza Featured (+TZS 5,000/wiki)';
+  document.getElementById('feat-price').style.display=isFeatured?'block':'none';
+}
+function openPay(){document.getElementById('pay-overlay').classList.add('show');}
+function closePay(){document.getElementById('pay-overlay').classList.remove('show');}
+function selPlan(price,el){planPrice=price;document.querySelectorAll('.pplan').forEach(p=>p.classList.remove('on'));el.classList.add('on');}
+async function confirmPay(){
+  const ref=document.getElementById('mpesa-ref').value.trim();
+  if(!ref){toast('Ingiza kumbukumbu ya M-Pesa','err');return;}
+  await sb.from('payments').insert({user_id:currentUser?.id,amount:planPrice,weeks:1,mpesa_ref:ref,status:'pending'});
+  closePay();isFeatured=true;
+  document.getElementById('feat-toggle').classList.add('on');
+  document.getElementById('feat-lbl').textContent='Featured imewashwa ⭐';
+  toast('Malipo yamepokewa! Admin atathibitisha hivi karibuni ✅','ok');
+}
+
+async function submitListing(){
+  if(!currentUser){openAuth();return;}
+  const title=document.getElementById('f-title').value.trim();
+  const price=document.getElementById('f-price').value;
+  const mkoa=document.getElementById('f-mkoa').value;
+  const mtaa=document.getElementById('f-mtaa').value.trim();
+  const desc=document.getElementById('f-desc').value.trim();
+  const name=document.getElementById('f-name').value.trim();
+  const phone=document.getElementById('f-phone').value.trim();
+  if(!title||!price||!mkoa||!mtaa||!desc||!name||!phone){toast('Jaza sehemu zote (*)','err');return;}
+  const btn=document.getElementById('submit-btn');
+  btn.disabled=true;btn.textContent='⏳ Inachapisha...';
+  const amenities=Array.from(document.querySelectorAll('.amen.on')).map(a=>a.textContent.trim());
+  const {data,error}=await sb.from('listings').insert({
+    owner_id:currentUser.id,type:currentType,title,description:desc,
+    price:parseInt(price),mkoa,mtaa,
+    size_sqm:parseInt(document.getElementById('f-size').value)||0,
+    rooms:currentType==='plot'?0:parseInt(document.getElementById('f-rooms').value)||0,
+    bathrooms:1,amenities,photo_url:'',
+    status:'active',is_featured:isFeatured,
+    owner_name:name,owner_phone:phone
+  }).select().single();
+  btn.disabled=false;btn.textContent='📢 Chapisha Tangazo';
+  if(error){toast('Hitilafu: '+error.message,'err');return;}
+  ['f-title','f-price','f-mtaa','f-desc','f-size'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
+  document.getElementById('f-mkoa').value='';
+  document.getElementById('pthumbs').innerHTML='';photoFiles=[];
+  isFeatured=false;
+  document.getElementById('feat-toggle').classList.remove('on');
+  document.getElementById('feat-lbl').textContent='Ongeza Featured (+TZS 5,000/wiki)';
+  document.getElementById('feat-price').style.display='none';
+  document.querySelectorAll('.amen').forEach(a=>a.classList.remove('on'));
+  document.querySelectorAll('.amen')[0].classList.add('on');
+  document.querySelectorAll('.amen')[1].classList.add('on');
+  document.getElementById('ai-result').classList.remove('show');
+  document.getElementById('ai-use').style.display='none';
+  document.getElementById('ai-btn').innerHTML='✨ Andika Maelezo kwa AI';
+  document.querySelectorAll('.topt').forEach((o,i)=>o.classList.toggle('on',i===0));
+  currentType='kupanga';
+  document.getElementById('success-screen').classList.add('show');
+}
+
+async function afterPost(){
+  document.getElementById('success-screen').classList.remove('show');
+  goPage('dash');await renderDash();
+}
+
+async function renderDash(){
+  if(!currentUser)return;
+  document.getElementById('dash-sub').textContent='Karibu, '+currentUser.name+'!';
+  const {data:mine}=await sb.from('listings').select('*').eq('owner_id',currentUser.id).order('created_at',{ascending:false});
+  const my=mine||[];
+  const totalV=my.reduce((s,l)=>s+(l.views||0),0);
+  const feat=my.filter(l=>l.is_featured).length;
+  const active=my.filter(l=>l.status==='active').length;
+  document.getElementById('dash-stats').innerHTML=`
+    <div class="ds"><div class="dsi">📋</div><div><div class="dsn">${my.length}</div><div class="dsl">Matangazo Yote</div></div></div>
+    <div class="ds"><div class="dsi">✅</div><div><div class="dsn">${active}</div><div class="dsl">Yanayoonyeshwa</div></div></div>
+    <div class="ds"><div class="dsi">👁️</div><div><div class="dsn">${totalV}</div><div class="dsl">Maoni Yote</div></div></div>
+    <div class="ds"><div class="dsi">⭐</div><div><div class="dsn">${feat}</div><div class="dsl">Featured</div></div></div>`;
+  if(!my.length){document.getElementById('my-cards').innerHTML='';document.getElementById('dash-empty').style.display='block';return;}
+  document.getElementById('dash-empty').style.display='none';
+  const sm={active:{d:'sdot-active',l:'Inaonyeshwa'},pending:{d:'sdot-pending',l:'Inasubiri'},rejected:{d:'sdot-rejected',l:'Imekataliwa'}};
+  document.getElementById('my-cards').innerHTML=my.map(l=>{
+    const s=sm[l.status]||sm.pending;
+    return `<div class="my-card">
+      <div class="my-card-img">${l.photo_url?`<img src="${l.photo_url}" alt="">`:(EMOJI[l.type]||'🏠')}${l.is_featured?'<span class="cstar" style="position:absolute;top:8px;right:8px">⭐</span>':''}</div>
+      <div class="my-card-body">
+        <div class="my-card-title">${l.title}</div>
+        <div class="my-card-loc">📍 ${l.mtaa}, ${l.mkoa} · 👁️ ${l.views||0}</div>
+        <div class="status-row"><div class="sdot ${s.d}"></div><span class="slbl">${s.l} · ${fmtP(l.price,l.type)}</span></div>
+        <div class="card-acts">
+          <button class="bsm bsm-g" onclick="openDetail('${l.id}')">Angalia</button>
+          ${!l.is_featured?`<button class="bsm bsm-gold" onclick="promote('${l.id}')">⭐ Featured</button>`:''}
+          <button class="bsm bsm-r" onclick="delListing('${l.id}')">Futa</button>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+async function promote(id){await sb.from('listings').update({is_featured:true}).eq('id',id);toast('Imewekwa Featured! ⭐','ok');renderDash();}
+async function delListing(id){
+  if(!confirm('Una uhakika unataka kufuta?'))return;
+  await sb.from('listings').update({status:'deleted'}).eq('id',id);
+  toast('Tangazo limefutwa.');renderDash();
+}
+
+function fmtP(p,type){
+  const n=parseInt(p);
+  const s=n>=1000000?`${(n/1000000).toFixed(1)}M`:n>=1000?`${Math.round(n/1000)}K`:n.toLocaleString();
+  return `TZS ${s}${type==='kupanga'?'/mwezi':''}`;
+}
+
+function goPage(name){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('act'));
+  document.getElementById('page-'+name).classList.add('act');
+  window.scrollTo(0,0);
+  if(name==='home')loadListings();
+  if(name==='dash')renderDash();
+}
+
+let toastT;
+function toast(msg,type=''){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.className='toast '+(type||'');
+  t.classList.add('show');
+  clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),3200);
+}
+
+init();
+</script>
+</body>
+</html>
